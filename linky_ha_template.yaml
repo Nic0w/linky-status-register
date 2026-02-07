@@ -1,0 +1,154 @@
+template:
+  - binary_sensor:
+      - name: "Linky Contact Sec"
+        unique_id: linky_contact_sec
+        device_class: door
+        state: >
+          {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+          {{ (val | bitwise_and(1)) > 0 }}
+
+      - name: "Linky Cache Borne"
+        unique_id: linky_cache_borne
+        device_class: tamper
+        state: >
+          {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+          {{ ((val // 16) | bitwise_and(1)) > 0 }}
+
+      - name: "Linky Surtension"
+        unique_id: linky_surtension
+        device_class: problem
+        state: >
+          {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+          {{ ((val // 64) | bitwise_and(1)) > 0 }}
+
+      - name: "Linky Dépassement Puissance"
+        unique_id: linky_depassement_puissance
+        device_class: problem
+        state: >
+          {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+          {{ ((val // 128) | bitwise_and(1)) > 0 }}
+
+      - name: "Linky Horloge Dégradée"
+        unique_id: linky_horloge_degradee
+        device_class: problem
+        state: >
+          {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+          {{ ((val // 65536) | bitwise_and(1)) > 0 }}
+
+      - name: "Linky Synchro CPL"
+        unique_id: linky_synchro_cpl
+        device_class: connectivity
+        state: >
+          {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+          {{ ((val // 8388608) | bitwise_and(1)) > 0 }}
+
+  - sensor:
+      - name: "Linky Organe Coupure"
+        unique_id: linky_organe_coupure
+        state: >
+          {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+          {% set bd = (val // 2) | bitwise_and(7) %}
+          {% if bd == 0 %}Fermé
+          {% elif bd == 1 %}Ouvert (Surpuissance)
+          {% elif bd == 2 %}Ouvert (Surtension)
+          {% elif bd == 3 %}Ouvert (Délestage)
+          {% elif bd == 4 %}Ouvert (Commande)
+          {% elif bd == 5 %}Ouvert (Surchauffe Critique)
+          {% elif bd == 6 %}Ouvert (Surchauffe)
+          {% else %}Inconnu{% endif %}
+
+      - name: "Linky Mode Fonctionnement"
+        unique_id: linky_mode_fonctionnement
+        state: >
+          {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+          {% if (val // 256) | bitwise_and(1) %}Producteur{% else %}Consommateur{% endif %}
+
+      - name: "Linky Sens Energie"
+        unique_id: linky_sens_energie
+        state: >
+          {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+          {% if (val // 512) | bitwise_and(1) %}Négative{% else %}Positive{% endif %}
+
+      - name: "Linky Tarif Fournisseur"
+        unique_id: linky_tarif_fournisseur
+        state: >
+          {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+          {% set tf = (val // 1024) | bitwise_and(15) %}
+          Index {{ tf + 1 }}
+
+      - name: "Linky Tarif Distributeur"
+        unique_id: linky_tarif_distributeur
+        state: >
+          {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+          {% set td = (val // 16384) | bitwise_and(3) %}
+          Index {{ td + 1 }}
+
+      - name: "Linky Mode TIC"
+        unique_id: linky_mode_tic
+        state: >
+          {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+          {% if (val // 131072) | bitwise_and(1) %}Standard{% else %}Historique{% endif %}
+
+      - name: "Linky Etat Euridis"
+        unique_id: linky_etat_euridis
+        state: >
+          {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+          {% set eu = (val // 524288) | bitwise_and(3) %}
+          {% if eu == 0 %}Désactivé
+          {% elif eu == 1 %}Activé (Non Sécurisé)
+          {% elif eu == 3 %}Activé (Sécurisé)
+          {% else %}Inconnu{% endif %}
+
+      - name: "Linky Etat CPL"
+        unique_id: linky_etat_cpl
+        state: >
+          {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+          {% set cpl = (val // 2097152) | bitwise_and(3) %}
+          {% if cpl == 0 %}Nouveau/Déverrouillé
+          {% elif cpl == 1 %}Nouveau/Verrouillé
+          {% elif cpl == 2 %}Enregistré
+          {% else %}Inconnu{% endif %}
+
+      - name: "Linky Tempo Jour"
+        unique_id: linky_tempo_jour
+        state: >
+          {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+          {% set tj = (val // 16777216) | bitwise_and(3) %}
+          {% if tj == 0 %}Pas d'annonce
+          {% elif tj == 1 %}Bleu
+          {% elif tj == 2 %}Blanc
+          {% elif tj == 3 %}Rouge
+          {% else %}Inconnu{% endif %}
+
+      - name: "Linky Tempo Demain"
+        unique_id: linky_tempo_demain
+        state: >
+          {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+          {% set td = (val // 67108864) | bitwise_and(3) %}
+          {% if td == 0 %}Pas d'annonce
+          {% elif td == 1 %}Bleu
+          {% elif td == 2 %}Blanc
+          {% elif td == 3 %}Rouge
+          {% else %}Inconnu{% endif %}
+
+      - name: "Linky Preavis Pointe Mobile"
+        unique_id: linky_preavis_pointe_mobile
+        state: >
+          {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+          {% set pp = (val // 268435456) | bitwise_and(3) %}
+          {% if pp == 0 %}Aucun
+          {% elif pp == 1 %}PM1
+          {% elif pp == 2 %}PM2
+          {% elif pp == 3 %}PM3
+          {% else %}Inconnu{% endif %}
+
+      - name: "Linky Pointe Mobile"
+        unique_id: linky_pointe_mobile
+        state: >
+          {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+          {% set pm = (val // 1073741824) | bitwise_and(3) %}
+          {% if pm == 0 %}Aucun
+          {% elif pm == 1 %}PM1
+          {% elif pm == 2 %}PM2
+          {% elif pm == 3 %}PM3
+          {% else %}Inconnu{% endif %}

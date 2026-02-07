@@ -1,0 +1,6 @@
+[workspace]
+members = [
+    "linky-status-register",
+    "linky-cli",
+]
+resolver = "2"

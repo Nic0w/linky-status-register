@@ -1,0 +1,101 @@
+template:
+  - sensor:
+      - name: "Linky Status Decoded"
+        unique_id: linky_status_decoded
+        state: >
+          {{ states('sensor.zlinky_tic_status_register') }}
+        attributes:
+          raw_hex: >
+            {{ states('sensor.zlinky_tic_status_register') }}
+          contact_sec: >
+            {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+            {% if val | bitwise_and(1) %}Ouvert{% else %}Fermé{% endif %}
+          organe_coupure: >
+            {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+            {% set bd = (val // 2) | bitwise_and(7) %}
+            {% if bd == 0 %}Fermé
+            {% elif bd == 1 %}Ouvert (Surpuissance)
+            {% elif bd == 2 %}Ouvert (Surtension)
+            {% elif bd == 3 %}Ouvert (Délestage)
+            {% elif bd == 4 %}Ouvert (Commande)
+            {% elif bd == 5 %}Ouvert (Surchauffe Critique)
+            {% elif bd == 6 %}Ouvert (Surchauffe)
+            {% else %}Inconnu{% endif %}
+          cache_borne: >
+            {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+            {% if (val // 16) | bitwise_and(1) %}Ouvert{% else %}Fermé{% endif %}
+          surtension: >
+            {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+            {% if (val // 64) | bitwise_and(1) %}Oui{% else %}Non{% endif %}
+          depassement_puissance: >
+            {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+            {% if (val // 128) | bitwise_and(1) %}Oui{% else %}Non{% endif %}
+          mode_fonctionnement: >
+            {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+            {% if (val // 256) | bitwise_and(1) %}Producteur{% else %}Consommateur{% endif %}
+          sens_energie: >
+            {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+            {% if (val // 512) | bitwise_and(1) %}Négative{% else %}Positive{% endif %}
+          tarif_fournisseur: >
+            {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+            {% set tf = (val // 1024) | bitwise_and(15) %}
+            Index {{ tf + 1 }}
+          tarif_distributeur: >
+            {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+            {% set td = (val // 16384) | bitwise_and(3) %}
+            Index {{ td + 1 }}
+          horloge_degradee: >
+            {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+            {% if (val // 65536) | bitwise_and(1) %}Oui{% else %}Non{% endif %}
+          mode_tic: >
+            {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+            {% if (val // 131072) | bitwise_and(1) %}Standard{% else %}Historique{% endif %}
+          etat_euridis: >
+            {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+            {% set eu = (val // 262144) | bitwise_and(3) %}
+            {% if eu == 0 %}Désactivé
+            {% elif eu == 1 %}Activé (Non Sécurisé)
+            {% elif eu == 2 %}Activé (Sécurisé)
+            {% else %}Inconnu{% endif %}
+          etat_cpl: >
+            {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+            {% set cpl = (val // 1048576) | bitwise_and(7) %}
+            {% if cpl == 0 %}Nouveau/Déverrouillé
+            {% elif cpl == 1 %}Nouveau/Verrouillé
+            {% elif cpl == 2 %}Enregistré
+            {% else %}Inconnu{% endif %}
+          synchro_cpl: >
+            {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+            {% if (val // 8388608) | bitwise_and(1) %}Oui{% else %}Non{% endif %}
+          tempo_jour: >
+            {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+            {% set tj = (val // 16777216) | bitwise_and(3) %}
+            {% if tj == 0 %}Pas d'annonce
+            {% elif tj == 1 %}Bleu
+            {% elif tj == 2 %}Blanc
+            {% elif tj == 3 %}Rouge
+            {% else %}Inconnu{% endif %}
+          tempo_demain: >
+            {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+            {% set td = (val // 67108864) | bitwise_and(3) %}
+            {% if td == 0 %}Pas d'annonce
+            {% elif td == 1 %}Bleu
+            {% elif td == 2 %}Blanc
+            {% elif td == 3 %}Rouge
+            {% else %}Inconnu{% endif %}
+          preavis_pointe_mobile: >
+            {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+            {% set pp = (val // 268435456) | bitwise_and(3) %}
+            {% if pp == 0 %}Aucun
+            {% elif pp == 1 %}PM1
+            {% elif pp == 2 %}PM2
+            {% elif pp == 3 %}PM3
+            {% else %}Inconnu{% endif %}
+          pointe_mobile: >
+            {% set val = states('sensor.zlinky_tic_status_register') | int(base=16, default=0) %}
+            {% set pm = (val // 1073741824) | bitwise_and(3) %}
+            {% if pm == 0 %}Aucun
+            {% elif pm == 1 %}PM1
+            {% elif pm == 2 %}PM2
+            {% elif pm == 3 %}PM3
+            {% else %}Inconnu{% endif %}
